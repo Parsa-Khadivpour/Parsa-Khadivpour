@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://parsakhadivpour.github.io/ParsaKhadivpour/"><b>Open the 3D version</b></a> |
+  <a href="https://parsa-khadivpour.github.io/Parsa-Khadivpour/"><b>Open the 3D version</b></a> |
   <a href="https://github.com/Parsa-Khadivpour">LinkedIn</a> |
   <a href="mailto:khadivpourparsaa@gmail.com">Email</a>
 </p>
