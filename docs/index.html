@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parsa Khadivpour | AI Engineering</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0F1226;color:#EEF0FF;font-family:Segoe UI,Helvetica,Arial,sans-serif}
+canvas{display:block}
+main{position:fixed;left:6vw;bottom:10vh;right:6vw}
+h1{font-size:clamp(32px,6vw,68px);margin:0 0 8px}
+a{color:#5EEAD4;margin-right:20px}
+</style>
+</head>
+<body>
+<main><h1>Parsa Khadivpour</h1><p>Learning to build AI systems with Python.</p>
+<a href="https://github.com/ParsaKhadivpour">GitHub profile</a></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2)); document.body.prepend(r.domElement); cam.position.z=14;
+const net=new THREE.Group(); scene.add(net);
+// nodes spread on a sphere, each linked to its near neighbours
+const pts=[...Array(180)].map((_,i)=>{const y=1-2*(i+.5)/180,a=i*2.39996,s=Math.sqrt(1-y*y),R=5+Math.random();
+  return new THREE.Vector3(Math.cos(a)*s*R,y*R,Math.sin(a)*s*R)});
+net.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts),new THREE.PointsMaterial({color:0x5EEAD4,size:.14})));
+const links=[];
+pts.forEach((a,i)=>pts.slice(i+1).forEach(b=>{if(a.distanceTo(b)<2.1)links.push([a,b])}));
+net.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(links.flat()),new THREE.LineBasicMaterial({color:0x7C8CFF,transparent:true,opacity:.3})));
+// signals travelling along links
+const sig=[...Array(40)].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xFFC857}));
+  net.add(m); return {m,l:links[Math.random()*links.length|0],t:Math.random()}});
+let mx=0,my=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+function size(){cam.aspect=innerWidth/innerHeight;cam.position.z=cam.aspect<1?22:14;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)}
+addEventListener('resize',size); size();
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(){
+  if(!still){net.rotation.y+=.002; requestAnimationFrame(loop)}
+  net.rotation.x+=(my*.6-net.rotation.x)*.05; net.position.x+=(mx*2-net.position.x)*.05;
+  sig.forEach(s=>{s.t+=.012;if(s.t>1){s.t=0;s.l=links[Math.random()*links.length|0]}s.m.position.lerpVectors(s.l[0],s.l[1],s.t)});
+  r.render(scene,cam);
+})();
+</script>
+</body>
+</html>
